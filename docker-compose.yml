@@ -1,0 +1,33 @@
+services:
+  server:
+    build: ./server
+    env_file: .env
+    ports:
+      - "${SERVER_PORT-3002}:3001"
+    depends_on:
+      - mongo
+      - redis
+
+  client:
+    build: ./client
+    env_file: .env
+    ports:
+      - "${CLIENT_PORT-5174}:5173"
+    environment:
+      - VITE_SERVER_URL=${VITE_SERVER_URL-http://localhost:3002}
+      - VITE_WEBSOCKET_URL=${VITE_WEBSOCKET_URL-ws://localhost:3002/yjs}
+    depends_on:
+      - server
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
